@@ -196,6 +196,39 @@ footer .fl{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;bo
 #step{transition:opacity .2s}
 button[disabled]{cursor:wait;opacity:.9}
 [hidden]{display:none!important}
+/* results search, scope note, trademark card, share, recents */
+.resform{display:flex;gap:8px;margin-bottom:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+.resform .field{padding:0 4px 0 10px;min-width:0}
+.resform input[type=search]{min-width:0}
+.resform input[type=search]{min-height:44px;font-size:16px}
+.resform .btn{min-height:44px;padding:0 18px;font-size:15px;border-radius:11px}
+@media(max-width:600px){.resform{flex-direction:row}.resform .btn{width:auto}}
+.scope{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute);max-width:none}
+.vrow{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.share{font:500 13.5px Inter;margin-top:10px;border:0;background:none;color:var(--blued);cursor:pointer;padding:0;border-bottom:1px dashed color-mix(in srgb,var(--blued) 50%,transparent)}
+.share:hover{border-bottom-style:solid}
+.tm{padding:18px 22px;margin-bottom:22px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tm h3{font-size:16px;margin-bottom:4px}
+.tm p{margin:0;font-size:15px;color:var(--mute);max-width:52ch}
+.tm .btn{min-height:42px;padding:0 16px;font-size:14.5px;white-space:nowrap}
+.tm small{display:block;margin-top:6px;font-size:13px;color:var(--mint)}
+.tm small:empty{display:none}
+.still{margin-top:6px!important;font-size:14px;color:var(--mute)}
+mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.recent{padding:20px}
+.recent h3{font-size:15px;margin-bottom:10px}
+.recent ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.recent button{width:100%;display:flex;gap:10px;align-items:baseline;text-align:left;font:500 14px Inter;color:var(--ink);background:none;border:0;padding:6px 4px;border-radius:8px;cursor:pointer}
+.recent button:hover{background:var(--surface2)}
+.recent .dot{transform:translateY(0)}
+.recent em{font-style:normal;color:var(--mute);font-size:12.5px;margin-left:auto;white-space:nowrap}
+/* phones and tablets: verdict, then the call to action, then the rest */
+@media(max-width:960px){
+  .grid{display:flex;flex-direction:column;gap:0}
+  .grid>div,.grid>aside{display:contents}
+  #f2{order:0}#verdict{order:1}#cta{order:2;margin-bottom:16px}#fmt{order:3}#tm{order:4}#bar{order:5}#list{order:6}#more{order:7}#recent{order:8;margin-top:22px;width:100%}
+  .grid>div>*,.grid>aside>*{width:100%;box-sizing:border-box}
+}
 @media(prefers-reduced-motion:no-preference){ul.res li{animation:in .3s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}.verdict{animation:in .35s ease both}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.skel{animation:none}.spinner{animation-duration:2s}.loadbar::after{animation-duration:2.5s}}
 </style>
@@ -231,8 +264,16 @@ button[disabled]{cursor:wait;opacity:.9}
 <section id="results" hidden aria-live="polite">
   <div class="wrap grid">
     <div>
+      <form id="f2" class="resform" role="search">
+        <label class="field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+          <input id="q2" type="search" placeholder="Try another name" autocomplete="off" aria-label="Try another LLC name" required>
+        </label>
+        <button class="btn" type="submit">Check</button>
+      </form>
       <div id="verdict"></div>
       <div id="fmt"></div>
+      <div id="tm"></div>
       <div class="bar" id="bar" hidden>
         <div><h3>Texas entities using your words</h3><p class="meta" id="meta"></p></div>
         <div class="seg" role="group" aria-label="Filter results" id="seg">
@@ -252,6 +293,7 @@ button[disabled]{cursor:wait;opacity:.9}
         <a class="btn" href="https://www.copplaw.com/services/texas-llc-formation/" rel="noopener">Form my LLC <span aria-hidden="true">→</span></a>
         <small>Attorney-prepared filing. You will leave LLCinfo.</small>
       </div>
+      <div class="card recent" id="recent" hidden></div>
     </aside>
   </div>
 </section>
@@ -299,6 +341,7 @@ button[disabled]{cursor:wait;opacity:.9}
 
 <footer>
   <div class="wrap">
+    <p><strong>What this search doesn't cover:</strong> assumed name (DBA) certificates filed with Texas counties, including sole proprietorships; federal trademarks registered with the USPTO; Texas state trademarks; and business records in other states. An approval by the Secretary of State only means they will approve the filing. It does not give you trademark rights, and it does not protect you from an infringement claim by someone with earlier rights to the name, including a business that never registered it. Talk to a lawyer before investing in a brand.</p>
     <p>This is a free preliminary search, not a guarantee or legal advice. The Texas Secretary of State decides whether a name is available when you file. Name reservations and registrations are not in this data, brand-new filings can take time to appear, and names over 50 characters are cut off in the source.</p>
     <p>Data: Texas Comptroller of Public Accounts, Active Franchise Tax Permit Holders (data.texas.gov). Rules: 1 Tex. Admin. Code ch. 79, subch. C; Tex. Bus. Orgs. Code ch. 5.</p>
     <div class="fl"><span>LLCinfo is not a law firm and is not affiliated with the State of Texas.</span><a href="https://llcinfo.com/">LLCinfo.com</a></div>
@@ -449,7 +492,41 @@ async function query(where, limit){
 }
 
 
-let rows = [], view = [], shown = 0, filter = 'all';
+let rows = [], view = [], shown = 0, filter = 'all', hit = new Set();
+const SCOPE = "This search covers Texas entity records only. It does not search county assumed name (DBA) filings, which includes sole proprietorships, or federal and state trademarks, or other states' records. An approval by the Secretary of State does not protect you from a trademark or other infringement claims.";
+
+function copy(text, el, msg, keep){
+  const show = ok => { if (!el) return; const old = el.textContent; el.textContent = ok ? msg : ''; if (!keep) setTimeout(() => { el.textContent = old; }, 1800); };
+  try { navigator.clipboard.writeText(text).then(() => show(true), () => show(false)); } catch (_) { show(false); }
+}
+
+// Highlight the words in a result name that match the searched words
+function hl(name){
+  return String(name).split(/(\s+)/).map(t => {
+    const k = t.toUpperCase().replace(/[^A-Z0-9&]/g, '');
+    const d = k.length > 3 && /[^S]S$/.test(k) ? k.slice(0, -1) : k;
+    return k && (hit.has(k) || hit.has(d)) ? `<mark>${esc(t)}</mark>` : esc(t);
+  }).join('');
+}
+
+// Last 5 searches, kept only in this browser
+const RK = 'llci_recent';
+function recentList(){ try { return JSON.parse(localStorage.getItem(RK)) || []; } catch (_) { return []; } }
+function remember(q, v, head){
+  let list = recentList().filter(x => x.q.toLowerCase() !== q.toLowerCase());
+  list.unshift({q, v, head}); list = list.slice(0, 5);
+  try { localStorage.setItem(RK, JSON.stringify(list)); } catch (_) {}
+  showRecent(q);
+}
+function showRecent(cur){
+  const list = recentList().filter(x => !cur || x.q.toLowerCase() !== cur.toLowerCase());
+  const box = $('recent');
+  if (!list.length) { box.hidden = true; return; }
+  const col = {taken: 'var(--coral)', close: 'var(--amber)', open: 'var(--mint)'};
+  const lab = {taken: 'Taken', close: 'Close', open: 'Open'};
+  box.innerHTML = `<h3>Your recent searches</h3><ul>${list.map(x => `<li><button type="button" data-q="${esc(x.q)}"><span class="dot" style="--c:${col[x.v] || 'var(--blue)'}"></span><span>${esc(x.q)}</span><em>${esc(lab[x.v] || '')}</em></button></li>`).join('')}</ul>`;
+  box.hidden = false;
+}
 const FLAG = new Set(['same', 'consent', 'close']);
 const ICON = {
   taken: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -458,25 +535,28 @@ const ICON = {
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>'
 };
 
-let stepTimer = null;
+let stepTimer = null, slowTimer = null;
 const STEPS = ['Searching over 3 million Texas records...', 'Checking spellings and sound-alikes...', 'Applying the Secretary of State name rules...', 'Ranking the closest matches...'];
 function loading(raw){
   $('results').hidden = false;
   $('verdict').innerHTML = `<div class="card verdict v-info loadcard"><div class="ic"><span class="spinner" aria-hidden="true"></span></div><div><small>Checking</small><h2>${esc(raw)}</h2><p id="step">${STEPS[0]}</p></div><div class="loadbar" aria-hidden="true"></div></div>`;
-  $('fmt').innerHTML = ''; $('bar').hidden = true; $('more').hidden = true;
+  $('fmt').innerHTML = ''; $('tm').innerHTML = ''; $('bar').hidden = true; $('more').hidden = true;
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(() => { const el = $('step'); if (el) el.insertAdjacentHTML('afterend', '<p class="still">Still checking. Some names take a few more seconds.</p>'); }, 5000);
   $('list').innerHTML = '<li class="skel"></li>'.repeat(4);
   $('go').disabled = true; $('go').innerHTML = '<span class="spinner sm" aria-hidden="true"></span>Checking...';
   let i = 0; clearInterval(stepTimer);
   stepTimer = setInterval(() => { const el = $('step'); if (!el) return clearInterval(stepTimer); i = (i + 1) % STEPS.length; el.textContent = STEPS[i]; }, 1100);
   $('results').scrollIntoView({block: 'start'});
 }
-function done(){ clearInterval(stepTimer); $('go').disabled = false; $('go').textContent = 'Check name'; }
+function done(){ clearInterval(stepTimer); clearTimeout(slowTimer); $('go').disabled = false; $('go').textContent = 'Check name'; }
 
 async function search(raw){
   const w = words(raw, false), wl = words(raw, true);
   const q = w.join(''), ql = wl.join('');
+  hit = new Set([...w, ...wl].filter(x => x !== '&').flatMap(x => [x, x.length > 3 && /[^S]S$/.test(x) ? x.slice(0, -1) : x]));
   if (!q){
-    $('results').hidden = false; $('bar').hidden = true; $('list').innerHTML = ''; $('fmt').innerHTML = '';
+    $('results').hidden = false; $('bar').hidden = true; $('list').innerHTML = ''; $('fmt').innerHTML = ''; $('tm').innerHTML = '';
     $('verdict').innerHTML = `<div class="card verdict v-close"><div class="ic">${ICON.close}</div><div><h2>Try a more specific name</h2><p>That's only a word like "The" or an ending like "LLC." Add the name you want to use.</p></div></div>`;
     return;
   }
@@ -564,9 +644,14 @@ function render(all, raw, note){
   else if (any('same') || any('consent') || any('close')) { v='open'; head='Likely available'; body="Only inactive Texas entities have used this name. The Secretary of State compares new names against active entities, name reservations, and name registrations, so an inactive name usually won't block yours."; src = TAC(44); }
   else { v='open'; head='Good news: this name looks available'; body = 'No active Texas entity is using this name or one the Secretary of State would consider the same.' + (act('within') ? ' The similar names listed below add other words, which the Secretary of State usually accepts as different.' : ''); if (act('within')) ex = '"Sunshine Community Development" is different from "Sunshine Community Properties."'; src = TAC(38); }
   const cls = {taken: 'v-taken', close: 'v-close', open: 'v-open'}[v];
-  $('verdict').innerHTML = `<div class="card verdict ${cls}"><div class="ic">${ICON[v]}</div><div><small>Results for "${esc(raw)}"</small><h2>${esc(head)}</h2><p>${esc(body)}</p>${ex ? `<p class="ex">For example: ${esc(ex)}</p>` : ''}${src ? `<a class="src" href="${esc(src[1])}" target="_blank" rel="noopener">${esc(src[0])}</a>` : ''}</div></div>`;
+  $('verdict').innerHTML = `<div class="card verdict ${cls}"><div class="ic">${ICON[v]}</div><div><small>Results for "${esc(raw)}"</small><h2>${esc(head)}</h2><p>${esc(body)}</p>${ex ? `<p class="ex">For example: ${esc(ex)}</p>` : ''}<div class="vrow">${src ? `<a class="src" href="${esc(src[1])}" target="_blank" rel="noopener">${esc(src[0])}</a>` : ''}<button type="button" class="share" id="share">Copy link to this result</button></div><p class="scope">${SCOPE}</p></div></div>`;
+  $('share').addEventListener('click', () => copy(location.href, $('share'), 'Link copied'));
   const f = formatCheck(raw), issues = f.filter(x => x[0] !== 'info').length;
   $('fmt').innerHTML = `<div class="card fmt"><h3>Name format check${issues ? '' : ' <span class="tag t-inf" style="background:var(--mints);color:var(--mint)">Looks good</span>'}</h3><ul>${f.map(([k, t, s]) => `<li class="f-${k}"><span>${esc(t)}${link(s)}</span></li>`).join('') || '<li class="f-ok"><span>No format problems found.</span></li>'}</ul></div>`;
+  const tmq = words(raw, false).join(' ').replace(/&/g, 'AND');
+  $('tm').innerHTML = `<div class="card tm"><div><h3>Check federal trademarks</h3><p>A Texas LLC name and a trademark aren't the same thing. Search the USPTO's free database for marks that use your words.</p><small id="tm-note" aria-live="polite"></small></div><a class="btn ghost" id="tm-go" href="https://tmsearch.uspto.gov/" target="_blank" rel="noopener">Search USPTO trademarks <span aria-hidden="true">→</span></a></div>`;
+  $('tm-go').addEventListener('click', () => copy(tmq, $('tm-note'), `We copied "${tmq}". Paste it into the USPTO search box.`, true));
+  remember(raw, v, head);
   const n = {all: all.length, flag: all.filter(r => FLAG.has(r._match)).length, active: all.filter(r => r._active).length, inactive: all.filter(r => !r._active).length};
   for (const k in n) $('n-' + k).textContent = n[k].toLocaleString();
   $('meta').textContent = (all.length ? `${all.length.toLocaleString()} found. Conflicts first, then names that start with the same words. ` : '') + (note || '');
@@ -596,7 +681,7 @@ function page(){
     const city = [r.taxpayer_city, r.taxpayer_state].map(s => (s || '').trim()).filter(Boolean).join(', ');
     const bits = [kind(r.taxpayer_name, (r.taxpayer_organizational_type || '').trim()), city, fmtDate(r.sos_charter_date) && 'Formed ' + fmtDate(r.sos_charter_date), r.secretary_of_state_sos_or_coa_file_number && 'File # ' + r.secretary_of_state_sos_or_coa_file_number.trim()].filter(Boolean);
     const why = r._why ? `<div class="why"><span>${esc(r._why[0])}</span><a class="src" href="${esc(r._why[1][1])}" target="_blank" rel="noopener">${esc(r._why[1][0])}</a></div>` : '';
-    return `<li class="${r._active ? '' : 'off'}"><div class="nm"><span>${esc(r.taxpayer_name)}</span>${tags}</div><div class="sub">${bits.map(b => `<span>${esc(b)}</span>`).join(' · ')}</div>${why}</li>`;
+    return `<li class="${r._active ? '' : 'off'}"><div class="nm"><span>${hl(r.taxpayer_name)}</span>${tags}</div><div class="sub">${bits.map(b => `<span>${esc(b)}</span>`).join(' · ')}</div>${why}</li>`;
   }).join(''));
   shown += next.length;
   $('more').hidden = shown >= view.length;
@@ -611,11 +696,13 @@ $('seg').addEventListener('click', e => {
 });
 function go(v){
   v = v.trim(); if (!v) return;
-  $('q').value = v;
+  $('q').value = v; $('q2').value = '';
   try { history.replaceState(null, '', '?q=' + encodeURIComponent(v)); } catch (_) {}
   search(v);
 }
 $('f').addEventListener('submit', e => { e.preventDefault(); go($('q').value); });
+$('f2').addEventListener('submit', e => { e.preventDefault(); go($('q2').value); });
+$('recent').addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (b) go(b.dataset.q); });
 document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => go(c.textContent)));
 $('again').addEventListener('click', e => { e.preventDefault(); window.scrollTo({top: 0}); $('q').focus(); $('q').select(); });
 document.addEventListener('keydown', e => {
