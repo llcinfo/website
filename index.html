@@ -213,6 +213,11 @@ button[disabled]{cursor:wait;opacity:.9}
 .tm .btn{min-height:42px;padding:0 16px;font-size:14.5px;white-space:nowrap}
 .tm small{display:block;margin-top:6px;font-size:13px;color:var(--mint)}
 .tm small:empty{display:none}
+.tips{padding:20px 22px;margin-bottom:22px}
+.tips h3{font-size:17px;margin-bottom:10px}
+.tips ol{margin:0 0 14px;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.tips .try{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tips .try span{color:var(--mute);font-size:14px}
 .still{margin-top:6px!important;font-size:14px;color:var(--mute)}
 mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;border-radius:4px;padding:0 2px}
 .recent{padding:20px}
@@ -226,7 +231,8 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
 @media(max-width:960px){
   .grid{display:flex;flex-direction:column;gap:0}
   .grid>div,.grid>aside{display:contents}
-  #f2{order:0}#verdict{order:1}#cta{order:2;margin-bottom:16px}#fmt{order:3}#tm{order:4}#bar{order:5}#list{order:6}#more{order:7}#recent{order:8;margin-top:22px;width:100%}
+  #f2{order:0}#verdict{order:1}#cta{order:9;margin-top:22px}
+  .is-open #cta{order:2;margin:0 0 16px}#tips{order:3}#fmt{order:3}#tm{order:4}#bar{order:5}#list{order:6}#more{order:7}#recent{order:10;margin-top:22px;width:100%}
   .grid>div>*,.grid>aside>*{width:100%;box-sizing:border-box}
 }
 @media(prefers-reduced-motion:no-preference){ul.res li{animation:in .3s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}.verdict{animation:in .35s ease both}}
@@ -272,6 +278,7 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
         <button class="btn" type="submit">Check</button>
       </form>
       <div id="verdict"></div>
+      <div id="tips"></div>
       <div id="fmt"></div>
       <div id="tm"></div>
       <div class="bar" id="bar" hidden>
@@ -540,7 +547,7 @@ const STEPS = ['Searching over 3 million Texas records...', 'Checking spellings 
 function loading(raw){
   $('results').hidden = false;
   $('verdict').innerHTML = `<div class="card verdict v-info loadcard"><div class="ic"><span class="spinner" aria-hidden="true"></span></div><div><small>Checking</small><h2>${esc(raw)}</h2><p id="step">${STEPS[0]}</p></div><div class="loadbar" aria-hidden="true"></div></div>`;
-  $('fmt').innerHTML = ''; $('tm').innerHTML = ''; $('bar').hidden = true; $('more').hidden = true;
+  $('fmt').innerHTML = ''; $('tm').innerHTML = ''; $('tips').innerHTML = ''; $('bar').hidden = true; $('more').hidden = true;
   clearTimeout(slowTimer);
   slowTimer = setTimeout(() => { const el = $('step'); if (el) el.insertAdjacentHTML('afterend', '<p class="still">Still checking. Some names take a few more seconds.</p>'); }, 5000);
   $('list').innerHTML = '<li class="skel"></li>'.repeat(4);
@@ -556,7 +563,7 @@ async function search(raw){
   const q = w.join(''), ql = wl.join('');
   hit = new Set([...w, ...wl].filter(x => x !== '&').flatMap(x => [x, x.length > 3 && /[^S]S$/.test(x) ? x.slice(0, -1) : x]));
   if (!q){
-    $('results').hidden = false; $('bar').hidden = true; $('list').innerHTML = ''; $('fmt').innerHTML = ''; $('tm').innerHTML = '';
+    $('results').hidden = false; $('bar').hidden = true; $('list').innerHTML = ''; $('fmt').innerHTML = ''; $('tm').innerHTML = ''; $('tips').innerHTML = '';
     $('verdict').innerHTML = `<div class="card verdict v-close"><div class="ic">${ICON.close}</div><div><h2>Try a more specific name</h2><p>That's only a word like "The" or an ending like "LLC." Add the name you want to use.</p></div></div>`;
     return;
   }
@@ -644,10 +651,15 @@ function render(all, raw, note){
   else if (any('same') || any('consent') || any('close')) { v='open'; head='Likely available'; body="Only inactive Texas entities have used this name. The Secretary of State compares new names against active entities, name reservations, and name registrations, so an inactive name usually won't block yours."; src = TAC(44); }
   else { v='open'; head='Good news: this name looks available'; body = 'No active Texas entity is using this name or one the Secretary of State would consider the same.' + (act('within') ? ' The similar names listed below add other words, which the Secretary of State usually accepts as different.' : ''); if (act('within')) ex = '"Sunshine Community Development" is different from "Sunshine Community Properties."'; src = TAC(38); }
   const cls = {taken: 'v-taken', close: 'v-close', open: 'v-open'}[v];
-  $('verdict').innerHTML = `<div class="card verdict ${cls}"><div class="ic">${ICON[v]}</div><div><small>Results for "${esc(raw)}"</small><h2>${esc(head)}</h2><p>${esc(body)}</p>${ex ? `<p class="ex">For example: ${esc(ex)}</p>` : ''}<div class="vrow">${src ? `<a class="src" href="${esc(src[1])}" target="_blank" rel="noopener">${esc(src[0])}</a>` : ''}<button type="button" class="share" id="share">Copy link to this result</button></div><p class="scope">${SCOPE}</p></div></div>`;
+  $('verdict').innerHTML = `<div class="card verdict ${cls}"><div class="ic">${ICON[v]}</div><div><small>Results for "${esc(raw)}"</small><h2>${esc(head)}</h2><p>${esc(body)}</p>${ex ? `<p class="ex">For example: ${esc(ex)}</p>` : ''}<div class="vrow"><button type="button" class="share" id="share">Copy link to this result</button></div><p class="scope">${SCOPE}</p></div></div>`;
   $('share').addEventListener('click', () => copy(location.href, $('share'), 'Link copied'));
+  if (v === 'taken') {
+    const core = raw.replace(/[\s,]+(l\.?\s?l\.?\s?c\.?|p\.?l\.?l\.?c\.?|limited liability company|inc\.?|corp\.?|ltd\.?)$/i, '').trim();
+    const ideas = [core + ' Holdings', core + ' Group', core + ' Partners'];
+    $('tips').innerHTML = `<div class="card tips"><h3>How to find a name that works</h3><ol><li>Add a word that sets it apart, like Holdings, Group, Partners, or a word about what you do.</li><li>Add a place, like your city, neighborhood, or a local landmark.</li><li>Change a key word. Changing the spelling, adding "The," or switching LLC to Inc. won't make the name different.</li></ol><div class="try"><span>Try:</span>${ideas.map(x => `<button type="button" class="chip" data-q="${esc(x + ' LLC')}">${esc(x)}</button>`).join('')}</div></div>`;
+  } else $('tips').innerHTML = '';
   const f = formatCheck(raw), issues = f.filter(x => x[0] !== 'info').length;
-  $('fmt').innerHTML = `<div class="card fmt"><h3>Name format check${issues ? '' : ' <span class="tag t-inf" style="background:var(--mints);color:var(--mint)">Looks good</span>'}</h3><ul>${f.map(([k, t, s]) => `<li class="f-${k}"><span>${esc(t)}${link(s)}</span></li>`).join('') || '<li class="f-ok"><span>No format problems found.</span></li>'}</ul></div>`;
+  $('fmt').innerHTML = `<div class="card fmt"><h3>Name format check${issues ? '' : ' <span class="tag t-inf" style="background:var(--mints);color:var(--mint)">Looks good</span>'}</h3><ul>${f.map(([k, t, s]) => `<li class="f-${k}"><span>${esc(t)}</span></li>`).join('') || '<li class="f-ok"><span>No format problems found.</span></li>'}</ul></div>`;
   const tmq = words(raw, false).join(' ').replace(/&/g, 'AND');
   $('tm').innerHTML = `<div class="card tm"><div><h3>Check federal trademarks</h3><p>A Texas LLC name and a trademark aren't the same thing. Search the USPTO's free database for marks that use your words.</p><small id="tm-note" aria-live="polite"></small></div><a class="btn ghost" id="tm-go" href="https://tmsearch.uspto.gov/" target="_blank" rel="noopener">Search USPTO trademarks <span aria-hidden="true">→</span></a></div>`;
   $('tm-go').addEventListener('click', () => copy(tmq, $('tm-note'), `We copied "${tmq}". Paste it into the USPTO search box.`, true));
@@ -661,6 +673,7 @@ function render(all, raw, note){
   const c = {taken: ['Pick a different name, then form it', 'Try adding a distinct word. When you find one that works, The Copp Law Firm can file your Texas LLC for a flat fee.'],
              close: ['Not sure this name will pass?', 'Names that need consent or are close in spelling can be refused. The Copp Law Firm forms Texas LLCs for a flat fee.'],
              open: ['This name looks open. Lock it in.', 'Names go to whoever files first. The Copp Law Firm, a Dallas law firm, forms Texas LLCs for a flat fee.']}[v];
+  $('results').classList.toggle('is-open', v === 'open');
   $('cta-h').textContent = c[0]; $('cta-p').textContent = c[1];
   apply();
 }
@@ -680,7 +693,7 @@ function page(){
     const tags = (t ? `<span class="tag ${t[0]}">${t[1]}</span>` : '') + (r._active ? '' : '<span class="tag t-in">Inactive</span>');
     const city = [r.taxpayer_city, r.taxpayer_state].map(s => (s || '').trim()).filter(Boolean).join(', ');
     const bits = [kind(r.taxpayer_name, (r.taxpayer_organizational_type || '').trim()), city, fmtDate(r.sos_charter_date) && 'Formed ' + fmtDate(r.sos_charter_date), r.secretary_of_state_sos_or_coa_file_number && 'File # ' + r.secretary_of_state_sos_or_coa_file_number.trim()].filter(Boolean);
-    const why = r._why ? `<div class="why"><span>${esc(r._why[0])}</span><a class="src" href="${esc(r._why[1][1])}" target="_blank" rel="noopener">${esc(r._why[1][0])}</a></div>` : '';
+    const why = r._why ? `<div class="why"><span>${esc(r._why[0])}</span></div>` : '';
     return `<li class="${r._active ? '' : 'off'}"><div class="nm"><span>${hl(r.taxpayer_name)}</span>${tags}</div><div class="sub">${bits.map(b => `<span>${esc(b)}</span>`).join(' · ')}</div>${why}</li>`;
   }).join(''));
   shown += next.length;
@@ -702,6 +715,7 @@ function go(v){
 }
 $('f').addEventListener('submit', e => { e.preventDefault(); go($('q').value); });
 $('f2').addEventListener('submit', e => { e.preventDefault(); go($('q2').value); });
+$('tips').addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (b) go(b.dataset.q); });
 $('recent').addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (b) go(b.dataset.q); });
 document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => go(c.textContent)));
 $('again').addEventListener('click', e => { e.preventDefault(); window.scrollTo({top: 0}); $('q').focus(); $('q').select(); });
