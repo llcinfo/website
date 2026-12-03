@@ -218,7 +218,7 @@ button[disabled]{cursor:wait;opacity:.9}
 .tm small:empty{display:none}
 .tips{padding:20px 22px;margin-bottom:22px}
 .tips h3{font-size:17px;margin-bottom:10px}
-.tips ul{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+.tips p{margin:0 0 14px;font-size:15px}
 .tips .try{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tips .try span{color:var(--mute);font-size:14px}
 .still{margin-top:6px!important;font-size:14px;color:var(--mute)}
@@ -375,7 +375,7 @@ const db = x => /^[A-Z]PLUS$/.test(x) ? x[0] + '+' : x;   // "A+" is stored with
 // 1 TAC 79.39: case, punctuation, spacing, articles, conjunctions and the entity ending don't make a name different.
 // loose = also ignore plural/possessive, common abbreviations and the state (79.40: available only with consent).
 function words(name, loose){
-  let s = String(name).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[’']S\b/g, loose ? '' : 'S').replace(/\b([A-Z])\s*\+(?![A-Z0-9])/g, ' $1PLUS ').replace(/\b([A-Z])[\s-]PLUS\b/g, '$1PLUS').replace(/[&+]/g, ' & ').replace(/[.’']/g, '').replace(/[^A-Z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  let s = String(name).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[’']S\b/g, loose ? '' : 'S').replace(/\b([A-Z])\s*\+(?!\s*[A-Z0-9]\b)/g, ' $1PLUS ').replace(/\b([A-Z])[\s-]PLUS\b/g, '$1PLUS').replace(/[&+]/g, ' & ').replace(/[.’']/g, '').replace(/[^A-Z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
   s = ' ' + spaced(s); let prev; do { prev = s; s = s.replace(DESIG, ''); } while (s !== prev);
   let t = s.trim().split(' ').filter(Boolean).map(x => NUM[x] || x);
   t = t.map(x => x === 'AND' ? '&' : x);
@@ -664,8 +664,8 @@ function render(all, raw, note){
   });
   if (v === 'taken') {
     const core = raw.replace(/[\s,]+(l\.?\s?l\.?\s?c\.?|p\.?l\.?l\.?c\.?|limited liability company|inc\.?|corp\.?|ltd\.?)$/i, '').trim();
-    const ideas = [core + ' Holdings', core + ' Group', core + ' Partners'];
-    $('tips').innerHTML = `<div class="card tips"><h3>How to find a name that works</h3><ul><li>Add a distinct word, like Holdings or Group.</li><li>Add your city or neighborhood.</li><li>Spelling changes, "The," and LLC vs. Inc. don't count.</li></ul><div class="try"><span>Try:</span>${ideas.map(x => `<button type="button" class="chip" data-q="${esc(x + ' LLC')}">${esc(x)}</button>`).join('')}</div></div>`;
+    const ideas = [core + ' Holdings', core + ' Group', core + ' Enterprises'];
+    $('tips').innerHTML = `<div class="card tips"><h3>How to find a name that works</h3><p>Add at least one more distinct word (e.g., Holdings, Group, Enterprises, or your city).</p><div class="try"><span>Try:</span>${ideas.map(x => `<button type="button" class="chip" data-q="${esc(x + ' LLC')}">${esc(x)}</button>`).join('')}</div></div>`;
   } else $('tips').innerHTML = '';
   const f = formatCheck(raw), issues = f.filter(x => x[0] !== 'info').length;
   $('fmt').innerHTML = `<div class="card fmt"><h3>Name format check${issues ? '' : ' <span class="tag t-inf" style="background:var(--mints);color:var(--mint)">Looks good</span>'}</h3><ul>${f.map(([k, t, s]) => `<li class="f-${k}"><span>${esc(t)}</span></li>`).join('') || '<li class="f-ok"><span>No format problems found.</span></li>'}</ul></div>`;
