@@ -420,6 +420,8 @@ function pair(a, b){
   if (a.length < 3 || b.length < 3 || /\d/.test(a + b) || /^(.)\1*$/.test(a) || /^(.)\1*$/.test(b)) return 'diff';
   const la = a.toLowerCase(), lb = b.toLowerCase(), da = W.has(la), db = W.has(lb);
   if (da && db) return 'diff';                                   // two real words: different key word or different meaning
+  const eDbl = (x, y) => /[^AEIOU]E$/.test(x) && /([^AEIOU])\1$/.test(y) && x.slice(0, -2) === y.slice(0, -2);
+  if (eDbl(a, b) || eDbl(b, a)) return 'diff';                   // Cope/Copp, Rose/Ross: silent e vs. doubled letter is a different word
   const same = canon(a) === canon(b), d = lev(la, lb);
   const names = NM.has(la) && NM.has(lb);
   if (names && !da && !db) return same || d <= 2 ? 'name' : 'diff';   // Cathy/Kathy
