@@ -128,6 +128,8 @@ ul.res li.off{background:transparent}
 .t-same{background:var(--corals);color:var(--coral)}.t-sim{background:var(--ambers);color:var(--amber)}.t-inf{background:var(--blues);color:var(--blued)}.t-in{background:var(--surface2);color:var(--mute)}
 .sub{color:var(--mute);font-size:14px;margin-top:4px}
 .sub span{white-space:nowrap}
+.acct{color:var(--blued);font-weight:500;text-decoration:none;white-space:nowrap}
+.acct:hover{text-decoration:underline}
 .why{margin-top:8px;font-size:14px;padding:8px 12px;border-radius:10px;background:var(--surface2);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .why .src{margin:0}
 .more{margin:16px auto 0;display:flex}
@@ -357,7 +359,7 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
 <script>
 {
 const API = 'https://data.texas.gov/resource/9cir-efmm.json';
-const FIELDS = 'taxpayer_name,taxpayer_city,taxpayer_state,taxpayer_organizational_type,secretary_of_state_sos_or_coa_file_number,sos_charter_date,sos_status_code,right_to_transact_business_code';
+const FIELDS = 'taxpayer_number,taxpayer_name,taxpayer_city,taxpayer_state,taxpayer_organizational_type,secretary_of_state_sos_or_coa_file_number,sos_charter_date,sos_status_code,right_to_transact_business_code';
 const LIMIT = 1000, PAGE = 50;
 const DESIG = /\s+(PROFESSIONAL LIMITED LIABILITY COMPANY|LIMITED LIABILITY COMPANY|LIMITED LIABILITY CO|LIMITED COMPANY|LIMITED PARTNERSHIP|LIMITED LIABILITY PARTNERSHIP|PROFESSIONAL CORPORATION|PROFESSIONAL ASSOCIATION|PLLC|LLC|LLP|LC|LP|LTD CO|LTD|LIMITED|INCORPORATED|INC|CORPORATION|CORP|COMPANY|CO|PC|PA|RS|REGISTERED SERIES)$/;
 const NUM = {ONE:'1',TWO:'2',THREE:'3',FOUR:'4',FIVE:'5',SIX:'6',SEVEN:'7',EIGHT:'8',NINE:'9',TEN:'10',ELEVEN:'11',TWELVE:'12'};
@@ -692,8 +694,9 @@ function page(){
     const tags = (t ? `<span class="tag ${t[0]}">${t[1]}</span>` : '') + (r._active ? '' : '<span class="tag t-in">Inactive</span>');
     const city = [r.taxpayer_city, r.taxpayer_state].map(s => (s || '').trim()).filter(Boolean).join(', ');
     const bits = [kind(r.taxpayer_name, (r.taxpayer_organizational_type || '').trim()), city, fmtDate(r.sos_charter_date) && 'Formed ' + fmtDate(r.sos_charter_date), r.secretary_of_state_sos_or_coa_file_number && 'File # ' + r.secretary_of_state_sos_or_coa_file_number.trim()].filter(Boolean);
+    const tid = (r.taxpayer_number || '').replace(/\D/g, '');
     const why = r._why ? `<div class="why"><span>${esc(r._why[0])}</span></div>` : '';
-    return `<li class="${r._active ? '' : 'off'}"><div class="nm"><span>${hl(r.taxpayer_name)}</span>${tags}</div><div class="sub">${bits.map(b => `<span>${esc(b)}</span>`).join(' · ')}</div>${why}</li>`;
+    return `<li class="${r._active ? '' : 'off'}"><div class="nm"><span>${hl(r.taxpayer_name)}</span>${tags}</div><div class="sub">${bits.map(b => `<span>${esc(b)}</span>`).join(' · ')}${tid ? ` · <a class="acct" href="https://comptroller.texas.gov/taxes/franchise/account-status/search/${tid}" target="_blank" rel="noopener">Account status <span aria-hidden="true">↗</span></a>` : ''}</div>${why}</li>`;
   }).join(''));
   shown += next.length;
   $('more').hidden = shown >= view.length;
