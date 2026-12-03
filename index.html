@@ -143,7 +143,8 @@ ul.res li.off{background:transparent}
 aside{position:sticky;top:24px;display:grid;gap:16px}
 @media(max-width:960px){aside{position:static}}
 .cta{padding:24px;background:linear-gradient(155deg,#01163F,#0A2F6E);color:#eef3ff;border:0}
-.cta h3{font-size:21px;line-height:1.2;margin-bottom:8px;color:#fff}
+.cta h3{font-size:21px;line-height:1.2;margin-bottom:8px;color:#fff;text-wrap:pretty}
+.cta h3 span{display:block}
 .cta p{margin:0 0 18px;color:#b9c6e6;font-size:15px}
 .cta .btn{width:100%;background:#FE4E01;color:#fff}
 .cta .btn:hover{background:#E04300;box-shadow:0 10px 22px -10px rgba(254,78,1,.75)}
@@ -695,7 +696,7 @@ function render(all, raw, note){
              close: ['Not sure this name will pass?', 'Names that need consent or are close in spelling can be refused. The Copp Law Firm forms Texas LLCs for a flat fee.'],
              open: ['This name looks open. Lock it in.', 'Names go to whoever files first. The Copp Law Firm, a Dallas law firm, forms Texas LLCs for a flat fee.']}[v];
   $('results').classList.toggle('is-open', v === 'open');
-  $('cta-h').textContent = c[0];
+  $('cta-h').innerHTML = c[0].split(/(?<=\.) /).map(t => `<span>${esc(t)}</span>`).join(' ');   // one sentence per line
   apply();
 }
 
