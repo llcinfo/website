@@ -147,6 +147,15 @@ aside{position:sticky;top:24px;display:grid;gap:16px}
 .cta p{margin:0 0 18px;color:#b9c6e6;font-size:15px}
 .cta .btn{width:100%;background:#FE4E01;color:#fff}
 .cta .btn:hover{background:#E04300;box-shadow:0 10px 22px -10px rgba(254,78,1,.75)}
+.proof{list-style:none;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;font-size:14px;font-weight:500}
+.proof li{display:flex;gap:7px;align-items:flex-start;line-height:1.35}
+.proof svg{flex:none;width:16px;height:16px;margin-top:1px;color:#5BE0B3}
+.cta .proof{color:#dfe7fb;grid-template-columns:minmax(0,1fr);gap:7px}
+.bigcta .proof{max-width:720px;margin:0 auto 26px;grid-template-columns:repeat(3,minmax(0,1fr));text-align:left;color:#dfe7fb;font-size:15px}
+@media(max-width:700px){.bigcta .proof{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.talk{display:block;text-align:center;margin-top:12px;color:#cfdaf5;font-size:14px;font-weight:500}
+.talk:hover{color:#fff}
+.bigcta .again{display:inline-block;margin-top:18px;color:#C9D6EE;font-size:14px}
 .cta small{display:block;margin-top:12px;color:#8ea0c9;font-size:13px}
 .mini{padding:20px}
 .mini h3{font-size:15px;margin-bottom:10px}
@@ -304,9 +313,10 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
     <aside>
       <div class="card cta" id="cta">
         <h3 id="cta-h">Ready to form your Texas LLC?</h3>
-        <p id="cta-p">The Copp Law Firm, a Dallas law firm, forms Texas LLCs for a flat fee and has formed thousands since 2015.</p>
+        <p id="cta-p">The Copp Law Firm has formed more than 3,750 Texas LLCs. We'd be honored to form yours, or just talk it through with you.</p>
+        <ul class="proof"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Licensed attorney, 20+ years</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>3,750+ LLCs formed</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Based in Dallas, Texas</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No office visit required</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Flat fee</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Free consultation</li></ul>
         <a class="btn" href="https://www.copplaw.com/services/texas-llc-formation/" rel="noopener">Form my LLC <span aria-hidden="true">→</span></a>
-        <small>Attorney-prepared filing. You will leave LLCinfo.</small>
+        <a class="talk" href="https://www.copplaw.com/contact-us/" rel="noopener">Or schedule a free consultation</a>
       </div>
       <div class="card recent" id="recent" hidden></div>
     </aside>
@@ -333,11 +343,13 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
   <div class="wrap">
     <div class="bigcta">
       <h2>Found a name that works?</h2>
-      <p>The Copp Law Firm, a Dallas law firm, forms Texas LLCs for a flat fee and has formed thousands since 2015.</p>
+      <p>The Copp Law Firm has formed more than 3,750 Texas LLCs. We'd be honored to form yours, or just talk it through with you.</p>
+      <ul class="proof"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Licensed attorney, 20+ years</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>3,750+ LLCs formed</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Based in Dallas, Texas</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No office visit required</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Flat fee</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Free consultation</li></ul>
       <div class="row">
         <a class="btn" href="https://www.copplaw.com/services/texas-llc-formation/" rel="noopener">Form my LLC</a>
-        <a class="btn ghost" href="#" id="again">Search another name</a>
+        <a class="btn ghost" href="https://www.copplaw.com/contact-us/" rel="noopener">Free consultation</a>
       </div>
+      <a class="again" href="#" id="again">Search another name</a>
     </div>
   </div>
 </section>
@@ -683,7 +695,7 @@ function render(all, raw, note){
              close: ['Not sure this name will pass?', 'Names that need consent or are close in spelling can be refused. The Copp Law Firm forms Texas LLCs for a flat fee.'],
              open: ['This name looks open. Lock it in.', 'Names go to whoever files first. The Copp Law Firm, a Dallas law firm, forms Texas LLCs for a flat fee.']}[v];
   $('results').classList.toggle('is-open', v === 'open');
-  $('cta-h').textContent = c[0]; $('cta-p').textContent = c[1];
+  $('cta-h').textContent = c[0];
   apply();
 }
 
