@@ -370,11 +370,12 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const spaced = s => s.replace(/ P L L C$/, ' PLLC').replace(/ L L P$/, ' LLP').replace(/ L L C$/, ' LLC').replace(/ L C$/, ' LC').replace(/ L P$/, ' LP');
 const single = t => /^[A-Z0-9]$/.test(t);
+const db = x => /^[A-Z]PLUS$/.test(x) ? x[0] + '+' : x;   // "A+" is stored with the plus sign
 
 // 1 TAC 79.39: case, punctuation, spacing, articles, conjunctions and the entity ending don't make a name different.
 // loose = also ignore plural/possessive, common abbreviations and the state (79.40: available only with consent).
 function words(name, loose){
-  let s = String(name).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[’']S\b/g, loose ? '' : 'S').replace(/[&+]/g, ' & ').replace(/[.’']/g, '').replace(/[^A-Z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  let s = String(name).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[’']S\b/g, loose ? '' : 'S').replace(/\b([A-Z])\s*\+(?![A-Z0-9])/g, ' $1PLUS ').replace(/\b([A-Z])[\s-]PLUS\b/g, '$1PLUS').replace(/[&+]/g, ' & ').replace(/[.’']/g, '').replace(/[^A-Z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
   s = ' ' + spaced(s); let prev; do { prev = s; s = s.replace(DESIG, ''); } while (s !== prev);
   let t = s.trim().split(' ').filter(Boolean).map(x => NUM[x] || x);
   t = t.map(x => x === 'AND' ? '&' : x);
@@ -386,8 +387,9 @@ function words(name, loose){
     out.push(x);
   });
   if (!loose) return out;
-  let l = out.map(x => ABBR[x] || x).map(x => x.length > 3 && /[^S]S$/.test(x) ? x.slice(0, -1) : x);
-  if (l.length > 1 && l[l.length - 1] === 'TEXAS') l.pop();
+  let l = out.map(x => ABBR[x] || x);
+  if (l.length > 1 && l[l.length - 1] === 'TEXAS') l.pop();   // checked before plurals, so TEXAS isn't read as a plural
+  l = l.map(x => x.length > 3 && /[^S]S$/.test(x) && !/^[A-Z]PLUS$/.test(x) ? x.slice(0, -1) : x);
   return l;
 }
 const core = (n, loose) => words(n, loose).join('');
@@ -575,6 +577,7 @@ async function search(raw){
   const groups = [];
   for (const x of w) {
     if (x.length <= 1 || x === '&') continue;
+    if (/^[A-Z]PLUS$/.test(x)) { if (!groups.some(o => o.base === x)) groups.push({base: x, alts: [x[0] + '+', x[0] + ' PLUS', x]}); continue; }
     const base = dep(x), g = new Set([base]);
     if (W.size && !/\d/.test(x) && !W.has(x.toLowerCase())) {
       (cmap().get(canon(x.toLowerCase())) || []).slice(0, 6).forEach(v => g.add(dep(v.toUpperCase())));
@@ -590,12 +593,12 @@ async function search(raw){
 
   loading(raw);
   try {
-    const sp = w.join(' ').replace(/&/g, '_');
+    const sp = w.map(db).join(' ').replace(/&/g, '_');
     const prefix = `upper(taxpayer_name) like '${sp}%' OR upper(taxpayer_name) like 'THE ${sp}%' OR upper(taxpayer_name) like '%${q.replace(/&/g,'_')}%'`;
     // Names that start with your words, in order: full phrase, then shorter leading phrases ("COPP LAW", "COPP")
     const lead = [];
     for (const k of [...new Set([w.length, w.length - 1, 2, 1])].filter(k => k >= 1 && k <= w.length).sort((x, y) => y - x)) {
-      const p = w.slice(0, k).join(' ').replace(/&/g, '_');
+      const p = w.slice(0, k).map(db).join(' ').replace(/&/g, '_');
       lead.push(`upper(taxpayer_name) like '${p}%' OR upper(taxpayer_name) like 'THE ${p}%'`);
     }
     const jobs = [query(prefix), ...lead.map(x => query(x, 400))];
