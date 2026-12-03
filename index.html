@@ -370,6 +370,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const spaced = s => s.replace(/ P L L C$/, ' PLLC').replace(/ L L P$/, ' LLP').replace(/ L L C$/, ' LLC').replace(/ L C$/, ' LC').replace(/ L P$/, ' LP');
 const single = t => /^[A-Z0-9]$/.test(t);
+// Largest Texas cities. 79.40(4): adding or dropping the state after a city name needs consent ("Resources of Austin, Texas" / "Resources of Austin").
+const CITY = new Set('HOUSTON|SAN ANTONIO|DALLAS|AUSTIN|FORT WORTH|EL PASO|ARLINGTON|CORPUS CHRISTI|PLANO|LUBBOCK|LAREDO|IRVING|GARLAND|FRISCO|MCKINNEY|AMARILLO|GRAND PRAIRIE|BROWNSVILLE|KILLEEN|PASADENA|DENTON|MESQUITE|MCALLEN|WACO|MIDLAND|CARROLLTON|ABILENE|ROUND ROCK|PEARLAND|ODESSA|RICHARDSON|COLLEGE STATION|LEWISVILLE|LEAGUE CITY|TYLER|BEAUMONT|ALLEN|SUGAR LAND|NEW BRAUNFELS|EDINBURG|WICHITA FALLS|CONROE|SAN ANGELO|GEORGETOWN|BRYAN|TEMPLE|PFLUGERVILLE|LONGVIEW|BAYTOWN|KYLE|LEANDER|FLOWER MOUND|MISSOURI CITY|PHARR|NORTH RICHLAND HILLS|CEDAR PARK|HARLINGEN|ROWLETT|VICTORIA|SAN MARCOS|MANSFIELD|EULESS|THE WOODLANDS|WOODLANDS'.split('|'));
 const db = x => /^[A-Z]PLUS$/.test(x) ? x[0] + '+' : x;   // "A+" is stored with the plus sign
 
 // 1 TAC 79.39: case, punctuation, spacing, articles, conjunctions and the entity ending don't make a name different.
@@ -388,6 +390,7 @@ function words(name, loose){
   });
   if (!loose) return out;
   let l = out.map(x => ABBR[x] || x);
+  l = l.filter((x, i) => !(x === 'TEXAS' && i > 0 && [1, 2, 3].some(n => i >= n && CITY.has(l.slice(i - n, i).join(' ')))));
   l = l.map(x => x.length > 3 && /[^S]S$/.test(x) && !/^[A-Z]PLUS$/.test(x) ? x.slice(0, -1) : x);
   return l;
 }
@@ -576,8 +579,10 @@ async function search(raw){
   const groups = [];
   for (const x of w) {
     if (x.length <= 1 || x === '&') continue;
+    if ((x === 'TEXAS' || x === 'TX') && !wl.includes('TEXAS')) continue;   // "Austin, Texas": the state after a city is optional
     if (/^[A-Z]PLUS$/.test(x)) { if (!groups.some(o => o.base === x)) groups.push({base: x, alts: [x[0] + '+', x[0] + ' PLUS', x]}); continue; }
     const base = dep(x), g = new Set([base]);
+    for (const [ab, full] of Object.entries(ABBR)) if (full === x || full === base || ab === x) { g.add(ab); g.add(full); }   // Ft./Fort, Bros./Brothers
     if (W.size && !/\d/.test(x) && !W.has(x.toLowerCase())) {
       (cmap().get(canon(x.toLowerCase())) || []).slice(0, 6).forEach(v => g.add(dep(v.toUpperCase())));
       const n = x.length <= 5 ? 2 : 3;
@@ -626,7 +631,7 @@ async function search(raw){
       r._active = (r.right_to_transact_business_code || '').trim() === 'A';
       r._match = isSame ? 'same' : isConsent ? 'consent' : isClose ? 'close' : (' ' + rl.join(' ') + ' ').includes(phrase) ? 'within' : '';
       r._why = isSame ? [mis ? 'Same name with a misspelled or sound-alike word (like "Texxas" for "Texas" or "Xpress" for "Express"), which the Secretary of State treats as the same.' : 'Same name once capitalization, punctuation, spacing, and words like "the" and "and" are ignored.', TAC(39)]
-        : isConsent ? [diffType ? `Same name with a different entity type (${kr} vs. ${kq}), which needs consent.` : 'Differs only by a plural, possessive, or abbreviation, which needs consent.', TAC(40)]
+        : isConsent ? [diffType ? `Same name with a different entity type (${kr} vs. ${kq}), which needs consent.` : 'Differs only by a plural, possessive, abbreviation, or a state added to a city name, which needs consent.', TAC(40)]
         : isClose ? (nameVar ? ['Uses a different spelling of a personal name. The rules do not say how these are treated, so the Secretary of State may consider it the same.', TAC(39)] : ['Same words, with one spelled a letter differently. The Secretary of State may treat it as the same name.', TAC(39)])
         : r._match === 'within' ? ['Uses your name plus other words. A different key word usually makes names distinguishable.', TAC(38)] : null;
       r._score = {same: 3, consent: 2, close: 1}[r._match] || 0; r._starts = starts; r._whole = whole ? 1 : 0;
@@ -650,7 +655,7 @@ function render(all, raw, note){
   let v, head, body, src;
   let ex = '';
   if (act('same')) { v='taken'; head='This name is taken'; body='An active Texas entity already has this name. The Secretary of State treats names as the same when they differ only in capitalization, punctuation, spacing, or a deliberate misspelling.'; ex='"The Truck Stop" is the same as "Truck Stop," and "Texxas Strong" is the same as "Texas Strong."'; src = TAC(39); }
-  else if (act('consent')) { v='close'; head='Available only with consent'; body="An active Texas entity has a name that differs from yours only by its ending (like Inc. instead of LLC), a plural, possessive, or abbreviation. The Secretary of State will accept your name only with that entity's written, notarized consent."; ex='"Sampson, Inc." is available only with consent from "Sampson, PLLC."'; src = TAC(40); }
+  else if (act('consent')) { v='close'; head='Available only with consent'; body="An active Texas entity has a name that differs from yours only by its ending (like Inc. instead of LLC), a plural, possessive, abbreviation, or a state added to a city name. The Secretary of State will accept your name only with that entity's written, notarized consent."; ex='"Sampson, Inc." is available only with consent from "Sampson, PLLC."'; src = TAC(40); }
   else if (act('close')) { v='close'; head='Possible conflict'; body='An active Texas entity uses the same words with one spelled a letter or two differently. The Secretary of State may treat it as the same name.'; ex='The Secretary of State treats "Going Strong" as the same as "Goin\' Strong."'; src = TAC(39); }
   else if (any('same') || any('consent') || any('close')) { v='open'; head='Likely available'; body="Only inactive Texas entities have used this name. The Secretary of State compares new names against active entities, name reservations, and name registrations, so an inactive name usually won't block yours."; src = TAC(44); }
   else { v='open'; head='Good news: this name looks available'; body = 'No active Texas entity is using this name or one the Secretary of State would consider the same.' + (act('within') ? ' The similar names listed below add other words, which the Secretary of State usually accepts as different.' : ''); if (act('within')) ex = '"Sunshine Community Development" is different from "Sunshine Community Properties."'; src = TAC(38); }
