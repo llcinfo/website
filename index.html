@@ -505,15 +505,17 @@ function formatCheck(raw){
   else if (/\b(LIMITED|LTD|COMPANY|CO)$/.test(n)) out.push(['bad', '"Limited" or "Company" alone is not a valid LLC ending. Use LLC, L.L.C., or Limited Liability Company.', TAC(37)]);
   else out.push(['info', 'When you file, the name must end in LLC, L.L.C., Limited Liability Company, or Limited Company (PLLC for licensed professionals).', BOC('5.056')]);
   const odd = [...new Set(raw.replace(/[A-Za-z0-9 ,.!"$%'()*?#=@\[\]\/+&\-]/g, ''))];
-  if (odd.length) out.push(['warn', `Contains ${odd.map(c => '"' + c + '"').join(', ')}. Texas may not accept ${odd.length > 1 ? 'these characters' : 'this character'}.`, TAC(32)]);
+  if (odd.length) out.push(['warn', `Contains ${odd.map(c => '"' + c + '"').join(', ')}. The Secretary of State may not accept ${odd.length > 1 ? 'these characters' : 'this character'}.`, TAC(32)]);
+  const coreName = raw.replace(/[\s,]+(l\.?\s?l\.?\s?c\.?|p\.?l\.?l\.?c\.?|l\.?\s?c\.?|limited liability company|limited company|ltd\.?\s?co\.?)$/i, '');
+  if (/[^A-Za-z0-9\s]/.test(coreName)) out.push(['info', 'Punctuation and symbols don\'t make a name different, so we compared your name without them.', TAC(39)]);
   // Deliberate misspellings: flag words that aren't in the dictionary but sound like a real word (Holdingz, Kwik, Catz)
   if (W.size && words(raw, false).some(x => x.length > 2 && !/\d/.test(x) && !W.has(x.toLowerCase()) && cmap().has(canon(x.toLowerCase()))))
     out.push(['warn', 'Heads up: the Secretary of State treats deliberate misspellings and sound-alike spellings as the same name. For example, "Texxas Gold" is the same as "Texas Gold," and "Xpress Tires" is the same as "Express Tires." If your name uses one, search the regular spelling too.', TAC(39)]);
   if (/\bLOTT(O|ERY)\b/.test(u)) out.push(['bad', '"Lotto" and "Lottery" are not allowed in a Texas entity name.', BOC('5.061')]);
-  if (/\bBAIL ?BONDS?\b/.test(u)) out.push(['bad', '"Bail bond" is not allowed in an LLC name.', TAC(33)]);
+  if (/\bBAIL ?BONDS?\b/.test(u)) out.push(['bad', '"Bail bond" is not allowed in an entity name.', TAC(33)]);
   if (/\b(INSURANCE|SURETY)\b(?! (AGENCY|AGENT|AGENTS))/.test(u)) out.push(['bad', '"Insurance" or "Surety" is only allowed as part of "insurance agency," "insurance agent," "surety agency," or "surety agent."', TAC(33)]);
   for (const [re, label, need, src] of RESTRICT) if (re.test(u)) out.push(['warn', `Contains ${label}: ${need}.`, src]);
-  if (/\b(GOVERNMENT|FEDERAL|OFFICIAL|STATE OF TEXAS|CITY OF|COUNTY OF|COMMISSION|DEPARTMENT OF|POLICE|SHERIFF)\b/.test(u)) out.push(['warn', 'This may suggest a government connection, which Texas does not allow. Have an attorney look at it.', TAC(33)]);
+  if (/\b(GOVERNMENT|FEDERAL|OFFICIAL|STATE OF TEXAS|CITY OF|COUNTY OF|COMMISSION|DEPARTMENT OF|POLICE|SHERIFF)\b/.test(u)) out.push(['warn', 'This may suggest a government connection, which the Secretary of State does not allow. Have an attorney look at it.', TAC(33)]);
   return out;
 }
 
