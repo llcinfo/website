@@ -772,6 +772,24 @@ const start = new URLSearchParams(location.search).get('q');
 if (start) go(start);
 
 }
+
+// Google Ads conversions: count clicks on the two calls to action, then continue to copplaw.com
+(function(){
+  const SEND = {
+    'copplaw.com/services/texas-llc-formation': 'AW-18626035017/xVfKCIXS_cgdEMn6yrFF',   // Form my LLC click
+    'copplaw.com/contact-us': 'AW-18626035017/Zus7CLz2y8kdEMn6yrFF'                      // Free consultation click
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]'); if (!a || typeof gtag !== 'function') return;
+    const key = Object.keys(SEND).find(k => a.href.includes(k)); if (!key) return;
+    const newTab = e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1 || a.target === '_blank';
+    if (newTab) { gtag('event', 'conversion', {send_to: SEND[key], transport_type: 'beacon'}); return; }
+    e.preventDefault();
+    let gone = false; const go = () => { if (!gone) { gone = true; location.href = a.href; } };
+    gtag('event', 'conversion', {send_to: SEND[key], transport_type: 'beacon', event_callback: go});
+    setTimeout(go, 800);
+  });
+})();
 </script>
 </body>
 </html>
