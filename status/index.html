@@ -414,20 +414,20 @@ const official = r => 'https://comptroller.texas.gov/taxes/franchise/account-sta
 function status(r){
   const s = code(r.sos_status_code), t = code(r.right_to_transact_business_code);
   if (FORFEIT.includes(s) && s) return {k:'forfeit', cls:'v-taken', tag:'t-same', icon:'bad', label:'Forfeited', cta:'reinstate',
-    text:`The Secretary of State has forfeited this company's charter or registration${WHY[s] || ''}. To use it again, the company has to be reinstated, which usually means filing its overdue franchise tax reports first.`};
+    text:`The Secretary of State has forfeited this entity's charter or registration${WHY[s] || ''}. To use it again, the company has to be reinstated, which usually means filing its overdue franchise tax reports first.`};
   if (ENDED.includes(s) && s) { const w = SOS[s]; return {k:'ended', cls:'v-off', tag:'t-in', icon:'off', label:w, cta:'none',
-    text:`The Secretary of State shows this company as ${w.toLowerCase()}, so it's no longer an active Texas entity.`}; }
+    text:`The Secretary of State shows this entity as ${w.toLowerCase()}, so it's no longer an active Texas entity.`}; }
   if (s === 'A' || s === 'R' || s === '') {
-    const sos = s ? 'This company is active with the Secretary of State' : 'This company';
+    const sos = s ? 'This entity is active with the Secretary of State' : 'This entity';
     if (t === 'A' || t === 'D') return {k:'good', cls:'v-open', tag:'t-ok', icon:'ok', label:'In good standing', cta:'good',
       html: s ? "This entity is <b>active</b> with the Secretary of State, and the Comptroller shows its right to transact business in Texas is <b>active</b>." : "The Comptroller shows this entity's right to transact business in Texas is <b>active</b>."};
     if (t === 'N') return {k:'rtb', cls:'v-taken', tag:'t-same', icon:'bad', label:'Not in good standing', cta:'rtb',
-      text:`${s ? 'This company still exists with the Secretary of State, but the' : 'The'} Comptroller has forfeited its right to transact business in Texas, usually because a franchise tax report wasn't filed or tax wasn't paid. Filing the missing reports and paying any tax due restores it.${s ? " If it isn't fixed, the Secretary of State can forfeit the company's charter." : ''}`};
+      html:`${s ? 'This entity is currently <b>active</b> with the Secretary of State, but the' : 'The'} Comptroller has <b>forfeited</b> its right to transact business in Texas, usually because a franchise tax report wasn't filed or tax wasn't paid. Filing the missing reports and paying any tax due restores it.${s ? " If it isn't fixed, the Secretary of State will forfeit the entity's charter." : ''}`};
     if (t === 'U' && s) return {k:'new', cls:'v-open', tag:'t-ok', icon:'ok', label:'Active', cta:'good',
-      text:"This company is active with the Secretary of State. The Comptroller hasn't set up its franchise tax account yet, which is normal for newly formed companies."};
+      text:"This entity is active with the Secretary of State. The Comptroller hasn't set up its franchise tax account yet, which is normal for newly formed companies."};
   }
   return {k:'unknown', cls:'v-close', tag:'t-sim', icon:'warn', label:'Check with the state', cta:'consult',
-    text:"We couldn't tell this company's status from the public data. Check the official record with the Comptroller."};
+    text:"We couldn't tell this entity's status from the public data. Check the official record with the Comptroller."};
 }
 
 const CTA = {
@@ -435,8 +435,8 @@ const CTA = {
   annual:   {h:['Stay in good standing.'], p:'Texas franchise tax reports are due May 15 each year. The Copp Law Firm can file them for you.', b:'File my annual report', u:'annual'},
   rtb:      {h:['Get back in good standing.'], p:'The Copp Law Firm can file the missing reports and restore your right to do business in Texas.', b:'File my annual report', u:'annual'},
   reinstate:{h:['Reinstate your company.'], p:'The Copp Law Firm handles reinstatements for any Texas entity, including the overdue reports that usually come with them.', b:'Start my reinstatement', u:'reinstate'},
-  revive:   {h:['Want this company back?'], p:'The Copp Law Firm handles reinstatements for any Texas entity and offers a free consultation.', b:'Start my reinstatement', u:'reinstate'},
-  consult:  {h:["Questions about this company's status?"], p:'The Copp Law Firm files annual reports and reinstatements for any Texas entity and offers a free consultation.', b:'Free consultation', u:'consult'}
+  revive:   {h:['Want this entity back?'], p:'The Copp Law Firm handles reinstatements for any Texas entity and offers a free consultation.', b:'Start my reinstatement', u:'reinstate'},
+  consult:  {h:["Questions about this entity's status?"], p:'The Copp Law Firm files annual reports and reinstatements for any Texas entity and offers a free consultation.', b:'Free consultation', u:'consult'}
 };
 function setCta(key){
   $('cta').hidden = key === 'none'; if (key === 'none') { $('results').classList.remove('is-open'); return; }
