@@ -413,8 +413,8 @@ function status(r){
     text:`The Secretary of State shows this company as ${w.toLowerCase()}, so it's no longer an active Texas entity.` + (REVIVE.includes(s) ? ' Some ended companies can be reinstated.' : '')}; }
   if (s === 'A' || s === 'R' || s === '') {
     const sos = s ? 'This company is active with the Secretary of State' : 'This company';
-    if (t === 'A' || t === 'D') return {k:'good', cls:'v-open', tag:'t-ok', icon:'ok', label:'In good standing', cta:'annual',
-      text: s ? "This company is active with the Secretary of State, and the Comptroller shows it has the right to transact business in Texas." : "The Comptroller shows this company has the right to transact business in Texas."};
+    if (t === 'A' || t === 'D') return {k:'good', cls:'v-open', tag:'t-ok', icon:'ok', label:'In good standing', cta:'good',
+      html: s ? "This entity is <b>active</b> with the Secretary of State, and the Comptroller shows its right to transact business in Texas is <b>active</b>." : "The Comptroller shows this entity's right to transact business in Texas is <b>active</b>."};
     if (t === 'N') return {k:'rtb', cls:'v-taken', tag:'t-same', icon:'bad', label:'Not in good standing', cta:'rtb',
       text:`${s ? 'This company still exists with the Secretary of State, but the' : 'The'} Comptroller has forfeited its right to transact business in Texas, usually because a franchise tax report wasn't filed or tax wasn't paid. Filing the missing reports and paying any tax due restores it.${s ? " If it isn't fixed, the Secretary of State can forfeit the company's charter." : ''}`};
     if (t === 'U' && s) return {k:'new', cls:'v-open', tag:'t-ok', icon:'ok', label:'Active', cta:'annual',
@@ -425,6 +425,7 @@ function status(r){
 }
 
 const CTA = {
+  good:     {h:['Stay in good standing.'], p:'Texas franchise tax reports are due May 15 each year. The Copp Law Firm can file them for you.', b:'See more annual requirements', u:'annual'},
   annual:   {h:['Stay in good standing.'], p:'Texas franchise tax reports are due May 15 each year. The Copp Law Firm can file them for you.', b:'File my annual report', u:'annual'},
   rtb:      {h:['Get back in good standing.'], p:'The Copp Law Firm can file the missing reports and restore your right to do business in Texas.', b:'File my annual report', u:'annual'},
   reinstate:{h:['Reinstate your company.'], p:'The Copp Law Firm handles reinstatements for any Texas entity, including the overdue reports that usually come with them.', b:'Start my reinstatement', u:'reinstate'},
@@ -499,7 +500,7 @@ function renderVerdict(){
     ['Taxpayer number', code(r.taxpayer_number)]
   ].filter(x => x[1]);
   v.innerHTML = `<div class="card verdict ${st.cls}"><div class="ic">${ICON[st.icon]}</div><div class="vbody">
-    <small>${esc(r.taxpayer_name)}</small><h2>${esc(st.label)}</h2><p>${esc(st.text)}</p>
+    <small>${esc(r.taxpayer_name)}</small><h2>${esc(st.label)}</h2><p>${st.html || esc(st.text)}</p>
     <dl class="facts">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
     <div class="vfoot"><p class="scope">Confirm on the <a href="${official(r)}" target="_blank" rel="noopener">Comptroller's official record</a> before relying on this result.</p>
     <div class="sharebox"><span class="sharemsg" id="share-msg" aria-live="polite"></span><button type="button" class="share" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>Share</button></div></div>
