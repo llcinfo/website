@@ -415,8 +415,8 @@ function status(r){
   const s = code(r.sos_status_code), t = code(r.right_to_transact_business_code);
   if (FORFEIT.includes(s) && s) return {k:'forfeit', cls:'v-taken', tag:'t-same', icon:'bad', label:'Forfeited', cta:'reinstate',
     text:`The Secretary of State has forfeited this company's charter or registration${WHY[s] || ''}. To use it again, the company has to be reinstated, which usually means filing its overdue franchise tax reports first.`};
-  if (ENDED.includes(s) && s) { const w = SOS[s]; return {k:'ended', cls:'v-off', tag:'t-in', icon:'off', label:w, cta: REVIVE.includes(s) ? 'revive' : 'consult',
-    text:`The Secretary of State shows this company as ${w.toLowerCase()}, so it's no longer an active Texas entity.` + (REVIVE.includes(s) ? ' Some ended companies can be reinstated.' : '')}; }
+  if (ENDED.includes(s) && s) { const w = SOS[s]; return {k:'ended', cls:'v-off', tag:'t-in', icon:'off', label:w, cta:'none',
+    text:`The Secretary of State shows this company as ${w.toLowerCase()}, so it's no longer an active Texas entity.`}; }
   if (s === 'A' || s === 'R' || s === '') {
     const sos = s ? 'This company is active with the Secretary of State' : 'This company';
     if (t === 'A' || t === 'D') return {k:'good', cls:'v-open', tag:'t-ok', icon:'ok', label:'In good standing', cta:'good',
@@ -439,6 +439,7 @@ const CTA = {
   consult:  {h:["Questions about this company's status?"], p:'The Copp Law Firm files annual reports and reinstatements for any Texas entity and offers a free consultation.', b:'Free consultation', u:'consult'}
 };
 function setCta(key){
+  $('cta').hidden = key === 'none'; if (key === 'none') { $('results').classList.remove('is-open'); return; }
   const c = CTA[key] || CTA.consult;
   $('cta-h').innerHTML = c.h.map(x => `<span>${esc(x)}</span>`).join('');
   $('cta-p').textContent = c.p;
