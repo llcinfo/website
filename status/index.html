@@ -422,7 +422,7 @@ function status(r){
       html: s ? "This entity is <b>active</b> with the Secretary of State, and the Comptroller shows its right to transact business in Texas is <b>active</b>." : "The Comptroller shows this entity's right to transact business in Texas is <b>active</b>."};
     if (t === 'N') return {k:'rtb', cls:'v-taken', tag:'t-same', icon:'bad', label:'Not in good standing', cta:'rtb',
       text:`${s ? 'This company still exists with the Secretary of State, but the' : 'The'} Comptroller has forfeited its right to transact business in Texas, usually because a franchise tax report wasn't filed or tax wasn't paid. Filing the missing reports and paying any tax due restores it.${s ? " If it isn't fixed, the Secretary of State can forfeit the company's charter." : ''}`};
-    if (t === 'U' && s) return {k:'new', cls:'v-open', tag:'t-ok', icon:'ok', label:'Active', cta:'annual',
+    if (t === 'U' && s) return {k:'new', cls:'v-open', tag:'t-ok', icon:'ok', label:'Active', cta:'good',
       text:"This company is active with the Secretary of State. The Comptroller hasn't set up its franchise tax account yet, which is normal for newly formed companies."};
   }
   return {k:'unknown', cls:'v-close', tag:'t-sim', icon:'warn', label:'Check with the state', cta:'consult',
