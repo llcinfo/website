@@ -459,6 +459,7 @@ const core = s => code(s).replace(/[.,]+$/,'').replace(/\s+/g, ' ').replace(DESI
 const lit = s => s.replace(/'/g, "''");
 
 async function search(raw){
+  close = false;
   const digits = raw.replace(/[\s-]/g, '');
   if (/^\d{4,12}$/.test(digits)) {
     return query({$where: `taxpayer_number='${digits}' OR secretary_of_state_sos_or_coa_file_number like '${digits}%'`, $order: 'taxpayer_name'});
@@ -564,6 +565,8 @@ async function go(raw, pick){
     $('meta').textContent = rows.length >= 200 ? 'Showing the first 200 matches. Add more words to narrow it down.' : `${rows.length} ${rows.length === 1 ? 'match' : 'matches'}`;
     let i = -1;
     if (pick) i = rows.findIndex(r => code(r.taxpayer_number) === code(pick));
+    const dg = raw.replace(/[\s-]/g, '');
+    if (i < 0 && /^\d+$/.test(dg)) i = rows.findIndex(r => code(r.taxpayer_number) === dg || code(r.secretary_of_state_sos_or_coa_file_number) === dg);
     if (i < 0 && !close && (rows.length === 1 || core(rows[0].taxpayer_name) === core(raw) || /^\d+$/.test(raw.replace(/[\s-]/g, '')))) i = 0;
     if (i >= shown) shown = i + 1;
     renderList(); i >= 0 ? select(i) : (renderVerdict(), select(-1));
