@@ -270,6 +270,8 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
 .vbody{flex:1;min-width:0}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 18px;margin:16px 0 0;padding:14px 16px;background:var(--surface2);border-radius:12px}
 .facts dt{font-size:12.5px;color:var(--mute);font-weight:500}
+.facts .wide{grid-column:1/-1}
+.cta .btn{text-align:center;line-height:1.25}
 .facts dd{margin:0;font-weight:600;font-size:15px;overflow-wrap:anywhere}
 ul.res li{padding:0}
 .pick{display:block;width:100%;text-align:left;background:none;border:0;padding:16px 18px;font:inherit;color:inherit;cursor:pointer;border-radius:14px}
@@ -373,7 +375,7 @@ ul.res li.sel{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,va
 <script>
 {
 const API = 'https://data.texas.gov/resource/9cir-efmm.json';
-const FIELDS = 'taxpayer_number,taxpayer_name,taxpayer_city,taxpayer_state,taxpayer_organizational_type,secretary_of_state_sos_or_coa_file_number,sos_charter_date,sos_status_code,right_to_transact_business_code';
+const FIELDS = 'taxpayer_number,taxpayer_name,taxpayer_address,taxpayer_zip,taxpayer_city,taxpayer_state,taxpayer_organizational_type,secretary_of_state_sos_or_coa_file_number,sos_charter_date,sos_status_code,right_to_transact_business_code';
 const PAGE = 25;
 const URLS = {
   annual: 'https://www.copplaw.com/texas-llc-annual-maintenance/',
@@ -402,6 +404,9 @@ const code = v => String(v ?? '').trim().toUpperCase();
 const fmtDate = d => { if (!d) return ''; const t = new Date(String(d).slice(0, 10) + 'T12:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}); };
 const KIND = {CL:'LLC',CT:'Corporation',CI:'Corporation',CN:'Nonprofit corporation',CF:'Foreign corporation',CM:'Corporation',CP:'Professional corporation',PL:'Limited partnership',PF:'Foreign partnership',PB:'Business trust',PG:'General partnership',PI:'Limited liability partnership',PV:'Professional association',PW:'Professional association',PY:'Business association',PS:'Partnership'};
 const kind = r => { const n = r.taxpayer_name || ''; if (/\bPLLC$/.test(n)) return 'PLLC'; if (/\b(LLC|L L C|LIMITED LIABILITY COMPANY|LC)$/.test(n)) return 'LLC'; return KIND[code(r.taxpayer_organizational_type)] || ''; };
+const zip = z => { z = String(z || '').trim(); return /^\d{9}$/.test(z) ? z.slice(0,5) + '-' + z.slice(5) : z; };
+const addr = r => { const a = (r.taxpayer_address || '').trim(), c = (r.taxpayer_city || '').trim(), st = (r.taxpayer_state || '').trim(); if (!a && !c) return '';
+  return [a, [c, [st, zip(r.taxpayer_zip)].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).join(', '); };
 const official = r => 'https://comptroller.texas.gov/taxes/franchise/account-status/search/' + encodeURIComponent(code(r.taxpayer_number));
 
 // Combine the two codes into one plain-English status
@@ -497,11 +502,12 @@ function renderVerdict(){
     ['Entity type', kind(r)],
     ['Formed', fmtDate(r.sos_charter_date)],
     ['SOS file number', (r.secretary_of_state_sos_or_coa_file_number || '').trim()],
-    ['Taxpayer number', code(r.taxpayer_number)]
+    ['Taxpayer number', code(r.taxpayer_number)],
+    ['Mailing address', addr(r), 'wide']
   ].filter(x => x[1]);
   v.innerHTML = `<div class="card verdict ${st.cls}"><div class="ic">${ICON[st.icon]}</div><div class="vbody">
     <small>${esc(r.taxpayer_name)}</small><h2>${esc(st.label)}</h2><p>${st.html || esc(st.text)}</p>
-    <dl class="facts">${facts.map(f => `<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
+    <dl class="facts">${facts.map(f => `<div${f[2] ? ' class="wide"' : ''}><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>
     <div class="vfoot"><p class="scope">Confirm on the <a href="${official(r)}" target="_blank" rel="noopener">Comptroller's official record</a> before relying on this result.</p>
     <div class="sharebox"><span class="sharemsg" id="share-msg" aria-live="polite"></span><button type="button" class="share" id="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>Share</button></div></div>
   </div></div>`;
