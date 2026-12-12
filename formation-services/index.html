@@ -399,7 +399,7 @@ function match(p){
   return q.toLowerCase().split(/\s+/).every(w => hay.includes(w));
 }
 function card(p){
-  const meta = [p.t, p.hq].filter(Boolean).map(esc).join(' · ');
+  const meta = [p.t, p.g === 'tx' ? p.hq : ''].filter(Boolean).map(esc).join(' · ');
   const tags = p.inc.map(x => `<span class="tag2">${DCK}${esc(x)}</span>`).join('') + (p.warn ? `<span class="tag2 warn">${esc(p.warn)}</span>` : '');
   return `<li class="prov"><div class="who"><h3>${esc(p.n)}</h3><p class="meta">${meta}</p></div>
   <dl><div><dt>Service fee</dt>${p.fee === 'Quote' ? '<dd class="sm">Quoted by firm</dd>' : `<dd title="${esc(TIP[tier(p)])}">${'$'.repeat(tier(p))}<span class="sr">, ${esc(TIP[tier(p)])}</span></dd>`}</div></dl>
