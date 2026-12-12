@@ -333,11 +333,6 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
         <button class="btn" type="submit">Search</button>
       </form>
     </div>
-    <div class="chips" id="filters" aria-label="Filters">
-      <button type="button" class="chip" data-f="att" aria-pressed="false">Licensed in Texas</button>
-      <button type="button" class="chip" data-f="series" aria-pressed="false">Series LLC</button>
-      <button type="button" class="chip" data-f="priv" aria-pressed="false">Address privacy</button>
-    </div>
   </div>
 </section>
 <section class="band" style="padding-top:8px" id="dir">
@@ -415,7 +410,6 @@ function render(){
 }
 $('q').addEventListener('input', e => { q = e.target.value.trim(); render(); });
 $('f').addEventListener('submit', e => { e.preventDefault(); q = $('q').value.trim(); render(); $('dir').scrollIntoView({behavior: 'smooth'}); });
-$('filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; on.has(f) ? on.delete(f) : on.add(f); b.setAttribute('aria-pressed', on.has(f)); render(); });
 document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; group = b.dataset.g; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
 $('sort').addEventListener('change', e => { sort = e.target.value; render(); });
 render();
