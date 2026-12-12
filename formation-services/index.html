@@ -399,7 +399,8 @@ function match(p){
   return q.toLowerCase().split(/\s+/).every(w => hay.includes(w));
 }
 function card(p){
-  const meta = p.g === 'tx' ? esc(p.addr || p.hq) : '';
+  const addr2 = a => { const parts = String(a || '').split(', '); return parts.length > 2 ? esc(parts.slice(0, -2).join(', ')) + '<br>' + esc(parts.slice(-2).join(', ')) : esc(a); };
+  const meta = p.g === 'tx' ? addr2(p.addr || p.hq) : '';
   const tags = p.inc.map(x => `<span class="tag2">${DCK}${esc(x)}</span>`).join('') + (p.warn ? `<span class="tag2 warn">${esc(p.warn)}</span>` : '');
   return `<li class="prov"><div class="who"><h3>${esc(p.n)}</h3>${meta ? `<p class="meta">${meta}</p>` : ''}</div>
   <dl><div><dt>Service fee</dt>${p.fee === 'Quote' ? '<dd class="sm">Quoted by firm</dd>' : `<dd title="${esc(TIP[tier(p)])}">${'$'.repeat(tier(p))}<span class="sr">, ${esc(TIP[tier(p)])}</span></dd>`}</div></dl>
