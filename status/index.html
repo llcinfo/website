@@ -264,6 +264,13 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
 }
 @media(prefers-reduced-motion:no-preference){ul.res li{animation:in .3s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}.verdict{animation:in .35s ease both}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.skel{animation:none}.spinner{animation-duration:2s}.loadbar::after{animation-duration:2.5s}}
+.dck{flex:none}
+.trust .dck{width:18px;height:18px}
+.proof .dck{width:17px;height:17px;margin-top:0}
+.dotload{display:block;width:22px;height:22px;border-radius:50%;background:var(--blue);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.65);opacity:.55}50%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:no-preference){.v-open .ic svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw .5s .15s ease forwards}@keyframes draw{to{stroke-dashoffset:0}}}
+@media(prefers-reduced-motion:reduce){.dotload{animation-duration:2.5s}}
 /* status page */
 .v-off{--c:var(--mute);--cs:var(--surface2)}
 .t-ok{background:var(--mints);color:var(--mint)}
@@ -299,9 +306,9 @@ ul.res li.sel{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,va
       </form>
     </div>
     <div class="trust">
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Over 3 million Texas entities</div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Searches are free and unlimited</div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No signup or email required</div>
+      <div><svg class="dck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3F6AF6"/><path d="M7.3 12.4l3.1 3.1 6.4-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Over 3 million Texas entities</div>
+      <div><svg class="dck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3F6AF6"/><path d="M7.3 12.4l3.1 3.1 6.4-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Searches are free and unlimited</div>
+      <div><svg class="dck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3F6AF6"/><path d="M7.3 12.4l3.1 3.1 6.4-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>No signup or email required</div>
     </div>
   </div>
 </section>
@@ -327,7 +334,7 @@ ul.res li.sel{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,va
       <div class="card cta" id="cta">
         <h3 id="cta-h">Need help with your entity's status?</h3>
         <p id="cta-p">The Copp Law Firm files annual reports and reinstatements for any Texas entity and offers a free consultation.</p>
-        <ul class="proof"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Licensed in Texas</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No office visit required</li></ul>
+        <ul class="proof"><li><svg class="dck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3F6AF6"/><path d="M7.3 12.4l3.1 3.1 6.4-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Licensed in Texas</li><li><svg class="dck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3F6AF6"/><path d="M7.3 12.4l3.1 3.1 6.4-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>No office visit required</li></ul>
         <a class="btn" id="cta-b" href="https://calendly.com/copplaw/15-minute-phone-consult?utm_source=llcinfo&amp;utm_medium=website&amp;utm_campaign=status" target="_blank" rel="noopener">Free consultation <span aria-hidden="true">→</span></a>
         <a class="talk" id="cta-t" href="https://calendly.com/copplaw/15-minute-phone-consult?utm_source=llcinfo&amp;utm_medium=website&amp;utm_campaign=status" target="_blank" rel="noopener" hidden>Or schedule a free consultation</a>
       </div>
@@ -550,7 +557,7 @@ async function go(raw, pick){
   raw = String(raw || '').trim(); if (!raw) return;
   lastQ = raw; $('q').value = raw; $('q2').value = raw;
   $('results').hidden = false; $('bar').hidden = true; $('more').hidden = true; $('list').innerHTML = '';
-  $('verdict').innerHTML = `<div class="card verdict v-info loadcard"><div class="ic"><span class="spinner"></span></div><div><small>Checking</small><h2>${esc(raw)}</h2><p id="slow">Searching Texas records...</p></div><div class="loadbar"></div></div>`;
+  $('verdict').innerHTML = `<div class="card verdict v-info loadcard"><div class="ic"><span class="dotload" aria-hidden="true"></span></div><div><small>Checking</small><h2>${esc(raw)}</h2><p id="slow">Searching Texas records...</p></div><div class="loadbar"></div></div>`;
   const slow = setTimeout(() => { const el = $('slow'); if (el) el.textContent = 'Still checking...'; }, 5000);
   const btns = document.querySelectorAll('form .btn'); btns.forEach(b => b.disabled = true);
   setCta('consult');
