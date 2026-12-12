@@ -399,7 +399,7 @@ function card(p){
   ${tags ? `<div class="tags">${tags}</div>` : ''}</li>`;
 }
 function render(){
-  const rows = DATA.filter(match).sort((a, b) => sort === 'cost' ? feeNum(a) - feeNum(b) || key(a.n).localeCompare(key(b.n)) : key(a.n).localeCompare(key(b.n)));
+  const rows = DATA.filter(match).sort((a, b) => sort === 'cost' ? tier(a) - tier(b) || key(a.n).localeCompare(key(b.n)) : key(a.n).localeCompare(key(b.n)));
   for (const g of ['tx', 'us']) {
     const list = rows.filter(p => p.g === g);
     $('g-' + g).hidden = !(group === 'all' || group === g);
