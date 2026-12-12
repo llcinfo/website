@@ -291,9 +291,10 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
 .prov .who{flex:1 1 240px;min-width:0}
 .prov h3{font-size:20px;font-weight:800}
 .prov .meta{margin:4px 0 0;font-size:14px;color:var(--mute)}
-.prov dl{flex:2 1 420px;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.prov dl{flex:none;margin:0 0 0 auto;min-width:110px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .prov dt{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-.prov dd{margin:2px 0 0;font:800 20px/1.3 Manrope,sans-serif}
+.prov dd{margin:2px 0 0;font:800 22px/1.3 Manrope,sans-serif;color:var(--mint);letter-spacing:.04em}
 .prov dd.sm{font:600 15px/1.4 Inter,sans-serif}
 .visit{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
 .visit:hover{border-color:var(--blue);color:var(--blued)}
@@ -308,7 +309,7 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
 .how ul{flex:2 1 460px;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 24px;font-size:15px}
 .how li{display:flex;gap:10px;align-items:flex-start}
 .how .dck{width:17px;height:17px;margin-top:3px}
-@media(max-width:640px){.prov dl{grid-template-columns:repeat(2,minmax(0,1fr))}.prov dd{font-size:18px}}
+@media(max-width:640px){.prov dl{margin-left:0}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does a \"$0\" formation really cost?", "acceptedAnswer": {"@type": "Answer", "text": "A $0 package means the company charges no service fee. You still pay the $300 Texas filing fee, plus a small card fee if it's paid online. Most people also need a registered agent, which many services include for the first year and then renew at their yearly price. Add-ons like a company agreement or EIN can cost extra."}}, {"@type": "Question", "name": "Do I need a registered agent?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every Texas LLC must have a registered agent with a physical street address in Texas. It can be you, someone you know, or a registered agent company, but the LLC can't be its own registered agent."}}, {"@type": "Question", "name": "Should I use an attorney or a filing service?", "acceptedAnswer": {"@type": "Answer", "text": "A filing service prepares and files your Certificate of Formation, but it can't give legal advice. An attorney can advise you on how to set up the company and draft a company agreement that fits your situation, usually for a higher fee."}}, {"@type": "Question", "name": "Which services form Series LLCs?", "acceptedAnswer": {"@type": "Answer", "text": "Texas allows Series LLCs, but they need specific language in the Certificate of Formation and the company agreement. Use the Series LLC filter to see services that say they form them."}}, {"@type": "Question", "name": "What renews automatically after I file?", "acceptedAnswer": {"@type": "Answer", "text": "Registered agent service is the most common renewal, usually one year after formation. Some services also renew compliance packages, attorney plans, or website tools. Check what renews and at what price before you check out."}}, {"@type": "Question", "name": "How current are these prices?", "acceptedAnswer": {"@type": "Answer", "text": "We check prices by hand, but providers change them often. Always confirm the price and what's included on the provider's own site before you order."}}]}</script>
 </head>
@@ -344,7 +345,7 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
         <button type="button" data-g="tx" aria-pressed="false">Texas only (<span data-c="tx"></span>)</button>
         <button type="button" data-g="us" aria-pressed="false">National (<span data-c="us"></span>)</button>
       </div>
-      <label class="sortl">Sort by <select id="sort"><option value="az">A to Z</option><option value="cost">Lowest first-year cost</option></select></label>
+      <label class="sortl">Sort by <select id="sort"><option value="az">A to Z</option><option value="cost">Lowest service fee</option></select></label>
     </div>
     <div class="grp" id="g-tx"><div class="grp-h"><div><h2>Texas only</h2><p>Law firms and filing services that form Texas entities only.</p></div><p class="cnt" id="n-tx"></p></div><ul class="list" id="l-tx"></ul></div>
     <div class="grp" id="g-us"><div class="grp-h"><div><h2>National</h2><p>Online services that form LLCs in all 50 states, including Texas.</p></div><p class="cnt" id="n-us"></p></div><ul class="list" id="l-us"></ul></div>
@@ -353,7 +354,7 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
       <ul>
         <li><svg class="dck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3F6AF6"/><path d="M7.3 12.4l3.1 3.1 6.4-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Listed alphabetically within each group, never ranked.</li>
         <li><svg class="dck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3F6AF6"/><path d="M7.3 12.4l3.1 3.1 6.4-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>No service pays to be listed.</li>
-        <li><svg class="dck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3F6AF6"/><path d="M7.3 12.4l3.1 3.1 6.4-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>"First year" adds the service fee, the $300 state fee, and a registered agent.</li>
+        <li><svg class="dck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3F6AF6"/><path d="M7.3 12.4l3.1 3.1 6.4-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Service fee: $ is $100 or less, $$ is $101 to $999, $$$ is $1,000 or more. The $300 state fee is extra.</li>
         <li><svg class="dck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3F6AF6"/><path d="M7.3 12.4l3.1 3.1 6.4-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Prices checked by hand in December 2026. Confirm on each provider's site.</li>
       </ul>
     </div>
@@ -387,6 +388,9 @@ const DCK = '<svg class="dck" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 const EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key = n => n.replace(/^The /, '').toLowerCase();
+const feeNum = p => Number(String(p.fee).replace(/[^0-9.]/g, '')) || 0;
+const tier = p => { const f = feeNum(p); return f <= 100 ? 1 : f < 1000 ? 2 : 3; };
+const TIP = {1: '$100 or less', 2: '$101 to $999', 3: '$1,000 or more'};
 let group = 'all', sort = 'az', q = '';
 const on = new Set();
 const $ = id => document.getElementById(id);
@@ -400,12 +404,12 @@ function card(p){
   const meta = [p.t, p.hq, p.d].filter(Boolean).map(esc).join(' · ');
   const tags = p.inc.map(x => `<span class="tag2">${DCK}${esc(x)}</span>`).join('') + (p.warn ? `<span class="tag2 warn">${esc(p.warn)}</span>` : '');
   return `<li class="prov"><div class="who"><h3>${esc(p.n)}</h3><p class="meta">${meta}</p></div>
-  <dl><div><dt>Service fee</dt><dd>${esc(p.fee)}</dd></div><div><dt>First year, est.</dt><dd>${esc(p.fy)}</dd></div><div><dt>Registered agent</dt><dd class="sm">${esc(p.ra)}</dd></div></dl>
+  <dl><div><dt>Service fee</dt><dd title="${esc(TIP[tier(p)])}">${'$'.repeat(tier(p))}<span class="sr">, ${esc(TIP[tier(p)])}</span></dd></div></dl>
   <a class="visit" href="${esc(p.u)}" target="_blank" rel="noopener">Visit site ${EXT}</a>
   ${tags ? `<div class="tags">${tags}</div>` : ''}</li>`;
 }
 function render(){
-  const rows = DATA.filter(match).sort((a, b) => sort === 'cost' ? a.fyn - b.fyn || key(a.n).localeCompare(key(b.n)) : key(a.n).localeCompare(key(b.n)));
+  const rows = DATA.filter(match).sort((a, b) => sort === 'cost' ? feeNum(a) - feeNum(b) || key(a.n).localeCompare(key(b.n)) : key(a.n).localeCompare(key(b.n)));
   for (const g of ['tx', 'us']) {
     const list = rows.filter(p => p.g === g);
     $('g-' + g).hidden = !(group === 'all' || group === g);
