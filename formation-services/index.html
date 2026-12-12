@@ -297,6 +297,10 @@ mark{background:color-mix(in srgb,var(--blue) 16%,transparent);color:inherit;bor
 .prov dd{margin:2px 0 0;font:800 22px/1.3 Manrope,sans-serif;color:var(--mint);letter-spacing:.04em}
 .prov dd.sm{font:600 15px/1.4 Inter,sans-serif}
 .visit{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}
+.acts{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:center}
+.greviews{font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px}
+.greviews:hover{color:var(--blued)}
+.greviews svg{width:12px;height:12px}
 .visit:hover{border-color:var(--blue);color:var(--blued)}
 .visit svg{width:14px;height:14px}
 .tags{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
@@ -386,6 +390,7 @@ const DCK = '<svg class="dck" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 const EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key = n => n.replace(/^The /, '').toLowerCase();
+const gmaps = p => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((p.n + ' ' + (p.g === 'tx' && p.addr ? p.addr : '')).trim());
 const feeNum = p => p.fee === 'Quote' ? Infinity : (Number(String(p.fee).replace(/[^0-9.]/g, '')) || 0);
 const tier = p => { const f = feeNum(p); return f <= 100 ? 1 : f < 1000 ? 2 : 3; };
 const TIP = {1: '$100 or less', 2: '$101 to $999', 3: '$1,000 or more'};
@@ -404,7 +409,7 @@ function card(p){
   const tags = p.inc.map(x => `<span class="tag2">${DCK}${esc(x)}</span>`).join('') + (p.warn ? `<span class="tag2 warn">${esc(p.warn)}</span>` : '');
   return `<li class="prov"><div class="who"><h3>${esc(p.n)}</h3>${meta ? `<p class="meta">${meta}</p>` : ''}</div>
   <dl><div><dt>Service fee</dt>${p.fee === 'Quote' ? '<dd class="sm">Quoted by firm</dd>' : `<dd title="${esc(TIP[tier(p)])}">${'$'.repeat(tier(p))}<span class="sr">, ${esc(TIP[tier(p)])}</span></dd>`}</div></dl>
-  <a class="visit" href="${esc(p.u)}" target="_blank" rel="noopener">Visit site ${EXT}</a>
+  <div class="acts"><a class="visit" href="${esc(p.u)}" target="_blank" rel="noopener">Visit site ${EXT}</a><a class="greviews" href="${gmaps(p)}" target="_blank" rel="noopener">Google reviews ${EXT}</a></div>
   ${tags ? `<div class="tags">${tags}</div>` : ''}</li>`;
 }
 function render(){
