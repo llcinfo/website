@@ -428,6 +428,9 @@ function words(name, loose){
   return l;
 }
 const core = (n, loose) => words(n, loose).join('');
+// 79.43: "E&E" and "EE" are different words, so they're distinguishable. Collapse them to spot names worth showing anyway.
+const amerge = t => { const o = []; let ps = false; for (const x of t) { if (x === '&') continue; if (single(x) && ps) o[o.length - 1] += x; else o.push(x); ps = single(x); } return o; };
+const akey = t => amerge(t).join('');
 // 79.39(4): repeated letters don't distinguish (Texxas = Texas), but letter-only words do (XX Tires vs X Tires)
 const W = window.LLCI_WORDS || new Set(), NM = window.LLCI_NAMES || new Set();
 // Spelling key: collapses spellings that sound the same (Kwik/Quick, Lite/Light, Catz/Cats, Texxas/Texas, Goin/Going)
@@ -645,8 +648,15 @@ async function search(raw){
       lead.push(`upper(taxpayer_name) like '${p}%' OR upper(taxpayer_name) like 'THE ${p}%'`);
     }
     const jobs = [query(prefix), ...lead.map(x => query(x, 400))];
+    // Alphabet-name variants (79.43): EE also looks for E&E / E & E / E and E, and E&E also looks for EE
+    const alt = [];
+    const sw = w.map((x, i) => (/^[A-Z]{2,3}$/.test(x) && !W.has(x.toLowerCase())) ? x.split('').join('%') : x);
+    if (sw.join(' ') !== w.join(' ')) alt.push(sw.map(db).join(' '));
+    const jw = amerge(w);
+    if (jw.join(' ') !== w.join(' ')) alt.push(jw.map(db).join(' '));
+    for (const p of alt) jobs.splice(1, 0, query(`upper(taxpayer_name) like '${p.replace(/'/g, "''")}%' OR upper(taxpayer_name) like 'THE ${p.replace(/'/g, "''")}%'`, 200));
     if (use.length) jobs.push(query(use.map(g => '(' + g.alts.map(k => `upper(taxpayer_name) like '%${k}%'`).join(' OR ') + ')').join(' AND ')));
-    const got = await Promise.all(jobs), b = got.slice(0, 1 + lead.length).flat(), a = use.length ? got[got.length - 1] : [];
+    const got = await Promise.all(jobs), b = got.slice(0, 1 + alt.length + lead.length).flat(), a = use.length ? got[got.length - 1] : [];
     const seen = new Set(), all = [], phrase = ' ' + wl.join(' ') + ' ';
     const kq = kind(raw, '') === 'Entity' ? 'LLC' : kind(raw, '');   // searcher is forming an LLC unless they typed another ending
     for (const r of [...b, ...a]){
@@ -666,18 +676,20 @@ async function search(raw){
       // How many of your words this name starts with, in order (THE COPP LAW OFFICE vs. Copp Law Firm = 2)
       let starts = 0;
       while (starts < w.length && starts < rs.length && (rs[starts] === w[starts] || dep(rs[starts]) === dep(w[starts]))) starts++;
-      if (!isSame && !isConsent && !isClose && !whole && !starts) continue;
+      const isAlpha = !isSame && !isConsent && !isClose && c !== q && akey(rs) === akey(w);
+      if (!isSame && !isConsent && !isClose && !isAlpha && !whole && !starts) continue;
       r._active = (r.right_to_transact_business_code || '').trim() === 'A';
-      r._match = isSame ? 'same' : isConsent ? 'consent' : isClose ? 'close' : (' ' + rl.join(' ') + ' ').includes(phrase) ? 'within' : '';
+      r._match = isSame ? 'same' : isConsent ? 'consent' : isClose ? 'close' : isAlpha ? 'alpha' : (' ' + rl.join(' ') + ' ').includes(phrase) ? 'within' : '';
       r._why = isSame ? [mis ? 'Same name with a misspelled or sound-alike word (like "Texxas" for "Texas" or "Xpress" for "Express"), which the Secretary of State treats as the same.' : 'Same name once capitalization, punctuation, spacing, and words like "the" and "and" are ignored.', TAC(39)]
         : isConsent ? [diffType ? `Same name with a different entity type (${kr} vs. ${kq}), which needs consent.` : 'Differs only by a plural, possessive, abbreviation, or a state added to a city name, which needs consent.', TAC(40)]
         : isClose ? (nameVar ? ['Uses a different spelling of a personal name. The rules do not say how these are treated, so the Secretary of State may consider it the same.', TAC(39)] : ['Same words, with one spelled a letter differently. The Secretary of State may treat it as the same name.', TAC(39)])
+        : isAlpha ? ['Same letters with or without "&" or "and." The Secretary of State treats letter combinations like "E&E" and "EE" as different words, so these names are distinguishable.', TAC(43)]
         : r._match === 'within' ? ['Uses your name plus other words. A different key word usually makes names distinguishable.', TAC(38)] : null;
       r._score = {same: 3, consent: 2, close: 1}[r._match] || 0; r._starts = starts; r._whole = whole ? 1 : 0;
       all.push(r);
     }
     // Order: conflicts, then 2+ leading words in order, then all words in any order, then first word only
-    const tier = r => r._starts >= 2 ? 3 : r._whole ? 2 : r._starts === 1 ? 1 : 0;
+    const tier = r => r._match === 'alpha' ? 4 : r._starts >= 2 ? 3 : r._whole ? 2 : r._starts === 1 ? 1 : 0;
     all.sort((x, y) => y._score - x._score || tier(y) - tier(x) || y._starts - x._starts || y._active - x._active || x.taxpayer_name.localeCompare(y.taxpayer_name));
     // Names that share only your first word: show at most 20 (active ones first), since a common first word can match thousands
     if (w.length > 1) { let n = 0; for (let i = 0; i < all.length; i++) if (!all[i]._score && !all[i]._whole && all[i]._starts === 1 && ++n > 20) all.splice(i--, 1); }
@@ -738,7 +750,7 @@ function apply(){
   page();
 }
 
-const TAG = {same: ['t-same', 'Same name'], consent: ['t-sim', 'Needs consent'], close: ['t-sim', 'Close spelling'], within: ['t-inf', 'Contains your name']};
+const TAG = {same: ['t-same', 'Same name'], consent: ['t-sim', 'Needs consent'], close: ['t-sim', 'Close spelling'], within: ['t-inf', 'Contains your name'], alpha: ['t-inf', 'Similar letters']};
 function page(){
   const next = view.slice(shown, shown + 25);
   $('list').insertAdjacentHTML('beforeend', next.map(r => {
